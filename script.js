@@ -256,7 +256,7 @@ document.getElementById('contact-form').addEventListener('submit', (e) => {
     };
     
     // Отправка данных на сервер
-    fetch('http://localhost:8000/demo/request', {
+    fetch('http://87.121.221.58:8000/notify/demo-request', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
