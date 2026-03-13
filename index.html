@@ -5,12 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Interview Assistant</title>
   <link rel="stylesheet" href="styles.css">
-  <head>
-    <meta charset="UTF-8">
-
-
-    <link rel="shortcut icon" type="image/x-icon" href="ava.jpg" />
-  </head>
+  <link rel="shortcut icon" type="image/x-icon" href="ava.jpg">
 </head>
 <body>
   <header>
@@ -121,8 +116,8 @@
     <div class="card">
       <p data-key="contact_text">Готовы начать? Запросите демо или задайте вопросы</p>
       <form id="contact-form" class="contact-form">
-        <input type="text" data-placeholder-key="name_placeholder" placeholder="Имя" required>
-        <input type="email" data-placeholder-key="email_placeholder" placeholder="Email" required>
+        <input type="text" data-placeholder-key="name_placeholder" placeholder="Имя" aria-label="Имя" required>
+        <input type="email" data-placeholder-key="email_placeholder" placeholder="Email" aria-label="Email" required>
         <button type="submit" class="btn" data-key="submit_btn">Запросить демо</button>
       </form>
     </div>

@@ -117,21 +117,21 @@ const translations = {
     document.getElementById('en-lang').classList.toggle('active', lang === 'en');
   }
   
-  // IntersectionObserver для анимации секций
-  const sections = document.querySelectorAll('.section');
+  // IntersectionObserver for section animations
+  const sections = document.querySelectorAll('.section, .section-container');
   const navLinks = document.querySelectorAll('.nav-link');
   const scrollTopBtn = document.getElementById('scrollTop');
-  const footer = document.querySelector("footer");
   
-  // Анимация при прокрутке
+  // Animate sections on scroll
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
         
-        // Обновление активной ссылки в навигации
+        // Update active nav link
         navLinks.forEach(link => {
-          if (link.getAttribute('href') === '#' + entry.target.id) {
+          const href = link.getAttribute('href');
+          if (href.startsWith('#') && href === '#' + entry.target.id) {
             link.classList.add('active');
           } else {
             link.classList.remove('active');
@@ -145,44 +145,37 @@ const translations = {
     observer.observe(section);
   });
   
-  // Плавная прокрутка для навигационных ссылок
+  // Smooth scroll for nav links
   navLinks.forEach(link => {
     link.addEventListener('click', (e) => {
-      e.preventDefault();
       const targetId = link.getAttribute('href');
-      const targetSection = document.querySelector(targetId);
-      if (link.href.includes( 'about')){
-        window.location.href = link.href;
+      // Navigate to about.html if link points there
+      if (targetId.includes('about') && !targetId.startsWith('#')) {
+        window.location.href = targetId;
+        return;
       }
       
-      window.scrollTo({
-        top: targetSection.offsetTop - 80,
-        behavior: 'smooth'
-      });
-      
-      // Закрытие мобильного меню, если оно открыто
-      document.getElementById('navbar').classList.remove('active');
+      if (targetId.startsWith('#')) {
+        e.preventDefault();
+        const targetSection = document.querySelector(targetId);
+        if (targetSection) {
+          window.scrollTo({
+            top: targetSection.offsetTop - 80,
+            behavior: 'smooth'
+          });
+        }
+        // Close mobile menu
+        document.getElementById('navbar').classList.remove('active');
+      }
     });
   });
   
-  // Кнопка прокрутки наверх
+  // Scroll to top button
   window.addEventListener("scroll", () => {
-    // Показать кнопку, если прокрутка > 300px
     if (window.scrollY > 300) {
       scrollTopBtn.classList.add("visible");
     } else {
       scrollTopBtn.classList.remove("visible");
-    }
-  
-    // Проверка: если футер на экране — приподнять кнопку
-    const footerTop = footer.getBoundingClientRect().top;
-    const windowHeight = window.innerHeight;
-    const offset = 10;
-    if (footerTop < windowHeight) {
-      const overlap = windowHeight - footerTop + offset;
-      scrollTopBtn.style.bottom = `${overlap}px`;
-    } else {
-      scrollTopBtn.style.bottom = offset + "px";
     }
   });
   
@@ -193,94 +186,96 @@ const translations = {
     });
   });
   
-  // Кнопка мобильного меню
+  // Mobile menu toggle
   document.querySelector('.menu-btn').addEventListener('click', () => {
     document.getElementById('navbar').classList.toggle('active');
   });
   
-  // Контейнер видео
+  // Video container click handler
   const videoContainer = document.querySelector('.video-container');
-  videoContainer.addEventListener('click', () => {
-    videoContainer.innerHTML = `
-      <iframe width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&modestbranding=1" 
-      title="AI Interview Assistant Demo" frameborder="0" 
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-      allowfullscreen></iframe>
-    `;
-  });
-  
-  // Обработчики переключения языка
-  document.getElementById('ru-lang').addEventListener('click', () => {
-    changeLanguage('ru');
-  });
-  
-  document.getElementById('en-lang').addEventListener('click', () => {
-    changeLanguage('en');
-  });
-  
-  // Обработчик отправки формы
-  // Обработчик отправки формы
-document.getElementById('contact-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  
-  // Получаем значения полей
-  const form = e.target;
-  const nameInput = form.querySelector('input[data-placeholder-key="name_placeholder"]');
-  const emailInput = form.querySelector('input[data-placeholder-key="email_placeholder"]');
-  const questionTextarea = form.querySelector('textarea[data-placeholder-key="question_placeholder"]');
-  
-  // Валидация
-  let isValid = true;
-  
-  // Проверяем имя
-  if (!nameInput.value.trim()) {
-    nameInput.classList.add('error');
-    isValid = false;
-  } else {
-    nameInput.classList.remove('error');
-  }
-  
-  // Проверяем email
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailInput.value.trim() || !emailRegex.test(emailInput.value.trim())) {
-    emailInput.classList.add('error');
-    isValid = false;
-  } else {
-    emailInput.classList.remove('error');
-  }
-  
-  if (isValid) {
-    const formData = {
-      name: nameInput.value.trim(),
-      email: emailInput.value.trim(),
-    };
-    
-    // Отправка данных на сервер
-    fetch('https://87.121.221.58:8001/notify/demo-request', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(formData),
-    })
-    .then(response => {
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      return response.json();
-    })
-    .then(data => {
-      // Успешная отправка
-      alert(translations[currentLang].submit_btn + ' ' + (currentLang === 'ru' ? 'отправлено!' : 'submitted!'));
-      form.reset();
-    })
-    .catch(error => {
-      // Обработка ошибки
-      console.error('There was a problem with the fetch operation:', error);
-      alert(currentLang === 'ru' ? 'Ошибка при отправке! Попробуйте позже.' : 'Error sending request! Try again later.');
+  if (videoContainer) {
+    videoContainer.addEventListener('click', () => {
+      videoContainer.innerHTML = `
+        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/Kwk-ldDX1GU?autoplay=1&modestbranding=1" 
+        title="AI Interview Assistant Demo" frameborder="0" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+        allowfullscreen></iframe>
+      `;
     });
   }
-});
+  
+  // Language switcher handlers
+  const ruLangBtn = document.getElementById('ru-lang');
+  const enLangBtn = document.getElementById('en-lang');
+  
+  if (ruLangBtn) {
+    ruLangBtn.addEventListener('click', () => {
+      changeLanguage('ru');
+    });
+  }
+  
+  if (enLangBtn) {
+    enLangBtn.addEventListener('click', () => {
+      changeLanguage('en');
+    });
+  }
+  
+  // Contact form handler
+  const contactForm = document.getElementById('contact-form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const nameInput = contactForm.querySelector('input[data-placeholder-key="name_placeholder"]');
+      const emailInput = contactForm.querySelector('input[data-placeholder-key="email_placeholder"]');
+      
+      let isValid = true;
+      
+      if (!nameInput.value.trim()) {
+        nameInput.classList.add('error');
+        isValid = false;
+      } else {
+        nameInput.classList.remove('error');
+      }
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailInput.value.trim() || !emailRegex.test(emailInput.value.trim())) {
+        emailInput.classList.add('error');
+        isValid = false;
+      } else {
+        emailInput.classList.remove('error');
+      }
+      
+      if (isValid) {
+        const formData = {
+          name: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+        };
+        
+        fetch('https://87.121.221.58:8001/notify/demo-request', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          alert(translations[currentLang].submit_btn + ' ' + (currentLang === 'ru' ? 'отправлено!' : 'submitted!'));
+          contactForm.reset();
+        })
+        .catch(error => {
+          console.error('Fetch error:', error);
+          alert(currentLang === 'ru' ? 'Ошибка при отправке! Попробуйте позже.' : 'Error sending request! Try again later.');
+        });
+      }
+    });
+  }
   
   // Инициализация языка при загрузке страницы
   document.addEventListener('DOMContentLoaded', () => {
